@@ -1,0 +1,41 @@
+# 仅使用国内通常可直连的通用网页搜索，不混入图片、视频或垂直搜索。
+use_default_settings:
+  engines:
+    keep_only:
+      - bing
+
+server:
+  secret_key: "ai-agent-searxng-dev-secret"
+  limiter: false
+  image_proxy: false
+
+search:
+  safe_search: 1
+  default_lang: "zh-CN"
+  formats:
+    - html
+    - json
+
+# 保持在后端 HTTP 客户端的 20 秒总超时以内。
+outgoing:
+  request_timeout: 8.0
+  max_request_timeout: 12.0
+
+# 当前环境：百度触发 CAPTCHA，搜狗解析异常，360 返回空结果，暂不启用。
+# 两个来源均访问 cn.bing.com；国际模式使用 compose 已挂载的 bing_en.py。
+engines:
+  - name: bing international
+    engine: bing_en
+    shortcut: bien
+    disabled: false
+    categories: [general]
+    timeout: 8.0
+    weight: 1.0
+
+  - name: bing
+    disabled: false
+    categories: [general]
+    base_url: https://cn.bing.com
+    enable_http3: false
+    timeout: 8.0
+    weight: 1.0

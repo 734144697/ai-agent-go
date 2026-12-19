@@ -1,0 +1,50 @@
+# OpenSandbox Server 本地配置（docker compose 挂载到容器 /etc/opensandbox/config.toml）
+# 由官方示例 `opensandbox-server init-config --example docker` 裁剪：
+#   - host 改 0.0.0.0（容器内监听，供宿主机访问）
+#   - 本地开发不设 api_key（配合 compose 里的 OPENSANDBOX_INSECURE_SERVER=YES）
+#   - publish_host 不设（默认 0.0.0.0）：沙箱容器端口发布到全部接口，
+#     macOS Docker Desktop 下宿主机经 localhost:{port} 访问沙箱数据面
+# 完整配置参考：https://github.com/opensandbox-group/OpenSandbox/blob/main/server/configuration.md
+
+[server]
+host = "0.0.0.0"
+port = 8080
+max_sandbox_timeout_seconds = 86400
+
+[proxy]
+# SDK 直连沙箱（不走服务端代理数据面）
+resolve_internal = true
+
+[log]
+level = "INFO"
+
+[runtime]
+type = "docker"
+execd_image = "opensandbox/execd:v1.1.0"
+
+[storage]
+allowed_host_paths = []
+
+[store]
+type = "sqlite"
+path = "~/.opensandbox/opensandbox.db"
+
+[docker]
+# 沙箱容器挂 bridge 网络；端口从 40000-60000 分配（每沙箱 2-3 个）
+network_mode = "bridge"
+port_range_min = 40000
+port_range_max = 60000
+drop_capabilities = ["AUDIT_WRITE", "MKNOD", "NET_ADMIN", "NET_RAW", "SYS_ADMIN", "SYS_MODULE", "SYS_PTRACE", "SYS_TIME", "SYS_TTY_CONFIG"]
+no_new_privileges = true
+pids_limit = 4096
+
+[ingress]
+mode = "direct"
+
+[egress]
+image = "opensandbox/egress:v1.1.7"
+mode = "dns"
+readiness_timeout_seconds = 30.0
+
+[renew_intent]
+enabled = false

@@ -1,0 +1,64 @@
+services:
+  opensandbox:
+    # OpenSandbox 服务端：agent 的沙箱执行环境（每用户一个沙箱容器，由它创建/回收）
+    # 官方镜像（Python FastAPI）；需要访问宿主 Docker 创建沙箱容器 → 挂载 docker.sock
+    image: opensandbox/server:latest
+    container_name: ai-agent-opensandbox
+    environment:
+      # 本地开发不设 api_key（config.toml 里留空），非交互启动需要显式确认无鉴权
+      OPENSANDBOX_INSECURE_SERVER: "YES"
+    ports:
+      - "8080:8080" # 沙箱生命周期 API（Go SDK 连这个）
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock # 创建/管理沙箱容器
+      - ./docker/opensandbox/config.toml:/etc/opensandbox/config.toml:ro
+      - opensandboxdata:/root/.opensandbox # sqlite 状态库持久化
+    restart: "no"
+
+  postgres:
+    # pgvector 官方镜像：postgres 16 + vector 扩展（知识库检索依赖）
+    image: pgvector/pgvector:pg16
+    container_name: ai-agent-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ai_agent
+    ports:
+      - "5433:5432" # 宿主机 5432 已被其他项目占用，本服务用 5433
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: "no" # 全部手动启停（docker compose up -d / down），不随 Docker 自启
+
+  redis:
+    # api/worker 之间的任务队列（Asynq）+ 任务事件流（Pub/Sub）
+    image: redis:7-alpine
+    container_name: ai-agent-redis
+    ports:
+      - "6380:6379" # 宿主机 6379 被占用，用 6380
+    restart: "no"
+
+  minio:
+    # 对象存储（S3 兼容）：个人文件 / 知识库文档 / agent 产物
+    # 注：官方 minio/minio 已从 Docker Hub 移除，用本地已有的 chainguard 版
+    image: cgr.dev/chainguard/minio:latest
+    container_name: ai-agent-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin # 本地开发默认值，生产必改
+    ports:
+      - "9000:9000" # S3 API（代码连这个）
+      - "9001:9001" # Web 控制台（浏览器打开 http://localhost:9001）
+    volumes:
+      - miniodata:/data
+    restart: "no"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
+  miniodata:
+  opensandboxdata:
