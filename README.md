@@ -1,6 +1,6 @@
 # AI Agent Go
 
-基于 Go、CloudWeGo Eino 和 Vue 3 构建的 AI Agent 应用平台，集成流式对话、知识库检索、Skills / MCP 扩展、沙箱执行与个人记忆，让 AI 不止于问答，还能调用工具、执行任务并积累上下文。
+基于 Go、Eino 和 Vue 3 构建的 AI Agent 应用平台，集成流式对话、知识库检索、Skills / MCP 扩展、沙箱执行与个人记忆，让 AI 不止于问答，还能调用工具、执行任务并积累上下文。
 
 项目采用 API / Worker 分离架构，支持异步任务、事件回放、定时任务及微信助理接入，并提供部门、角色、资源授权与审计能力，适用于个人智能助手、团队知识管理和业务流程自动化。
 
@@ -23,7 +23,7 @@
 
 | 层级 | 技术 |
 | --- | --- |
-| 后端 | Go、Gin、GORM、CloudWeGo Eino |
+| 后端 | Go、Gin、GORM、Eino |
 | 前端 | Vue 3、Vite、Element Plus、Pinia |
 | 数据存储 | PostgreSQL、pgvector |
 | 队列与事件 | Redis、Asynq |
@@ -192,17 +192,6 @@ CozeLoop 为可选服务。启用后模型及工具调用数据可能上报外�
 ## 相关文档
 
 - [后端架构](server/ARCHITECTURE.md)
-- [身份与权限设计](server/docs/identity-design.md)
-- [沙箱部署说明](server/docs/sandbox-setup.md)
 
-## 参与贡献
 
-欢迎通过 Issue 反馈问题或提出建议，通过 Pull Request 提交改进。提交前请说明变更目的、影响范围和实际验证情况，不要包含密钥、私人数据或本地运行文件。
 
-项目的外部贡献授权方式需随正式开源协议一并明确。
-
-## 开源协议
-
-**待维护者确认。** 建议采用 Apache License 2.0；正式发布前应在仓库根目录加入完整 `LICENSE`，并确认版权声明及第三方许可要求。
-
-在正式许可证加入前，本文不构成 Apache-2.0 或其他开源许可的授权声明。第三方依赖和资源仍遵循各自许可证。
